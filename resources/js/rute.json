@@ -1,0 +1,46 @@
+{
+    "rute" : [
+        {
+            "id": 1,
+            "titik" : 0,
+            "nama": "Bandara Pattimura Ambon",
+            "jarak": 0,
+            "waktu": 0,
+            "biaya": 0,
+            "transportasi": null
+        },
+        {
+            "id": 2,
+            "titik" : 1,
+            "nama": "Wayame Bay Hotel",
+            "jarak": 15,
+            "waktu": 25,
+            "biaya": 15000,
+            "transportasi": "Angkot"
+        },
+        {
+            "id": 3,
+            "titik" : 2,
+            "nama": "Dermaga Fery Liang",
+            "jarak": 15,
+            "waktu": 30,
+            "biaya": 20000,
+            "transportasi": "Angkot"
+        },
+        {
+            "id": 4,
+            "titik" : 3,
+            "nama": "Kairatu Beach",
+            "jarak": 20,
+            "waktu": 180,
+            "biaya": 120000,
+            "transportasi": "Ferry"
+        }
+    ],
+    "total" : {
+        "rute": 4,
+        "jarak": 50,
+        "waktu": 235,
+        "biaya": 285000
+    }
+}
