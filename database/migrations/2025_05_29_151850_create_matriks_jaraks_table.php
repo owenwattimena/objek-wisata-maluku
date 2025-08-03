@@ -10,13 +10,13 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('rutes', function (Blueprint $table) {
+        Schema::create('matriks_jaraks', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('asal_id')->constrained('lokasi_umums')->onDelete('cascade');
-            $table->foreignId('tujuan_id')->constrained('lokasi_umums')->onDelete('cascade');
-            $table->foreignId('transportasi_id')->constrained('transportasis');
-            $table->decimal('biaya', 15);
+            $table->foreignId('asal_id')->constrained('wisatas')->onDelete('cascade');
+            $table->foreignId('tujuan_id')->constrained('wisatas')->onDelete('cascade');
+            // $table->foreignId('transportasi_id')->constrained('transportasis');
+            // $table->decimal('biaya', 15);
             $table->float('waktu'); // menit
             $table->float('jarak'); // kilometer
             $table->timestamps();
@@ -28,6 +28,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('rutes');
+        Schema::dropIfExists('matriks_jaraks');
     }
 };

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('lokasi_umums', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
-            $table->enum('tipe', ['hotel', 'wisata', 'umum'])->default('umum');
+            $table->enum('tipe', ['hotel', 'umum'])->default('umum');
             $table->unsignedBigInteger('relasi_id')->nullable(); // untuk referensi ke hotel/wisata
             $table->decimal('lat', 10, 7);
             $table->decimal('lng', 10, 7);

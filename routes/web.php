@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\Master\HotelController;
 use App\Http\Controllers\Admin\Master\KamarHotelController;
 use App\Http\Controllers\Admin\Master\LokasiUmumController;
@@ -10,6 +11,8 @@ use App\Http\Controllers\Admin\Referensi\KategoriWisataController;
 use App\Http\Controllers\Admin\Referensi\FasilitasController;
 use App\Http\Controllers\Admin\Referensi\TransportasiController;
 use App\Http\Controllers\Admin\Master\WisataController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\AuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,11 +26,18 @@ use App\Http\Controllers\Admin\Master\WisataController;
 */
 
 Route::get('/', function () {
-    return view('admin.templates.index');
+    return view('web.index');
 });
 
+Route::get('auth/login', [AuthController::class, 'login'])->name('login');
+Route::post('/admin/login', [AuthController::class, 'doLogin'])->name('admin.login.submit');
+Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
-Route::prefix('admin')->group(function () {
+Route::middleware('auth')->prefix('admin')->group(function () {
+
+    Route::prefix('dashboard')->group(function(){
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    });
 
     Route::prefix('master')->group(function () {
         Route::prefix('wisata')->group(function () {
@@ -43,6 +53,11 @@ Route::prefix('admin')->group(function () {
                 ->name('master.wisata.update');
             Route::delete('destroy/{id}', [WisataController::class, 'destroy'])
                 ->name('master.wisata.destroy');
+
+            Route::get('/{wisataId}/biaya', [WisataController::class, 'biayaWisata'])->name('master.wisata.biaya');
+            Route::get('/{wisataId}/biaya/create', [WisataController::class, 'biayaWisataCreate'])->name('master.wisata.biaya.create');
+            Route::post('/{wisataId}/biaya/store', [WisataController::class, 'biayaWisataStore'])->name('master.wisata.biaya.store');
+            Route::delete('/{wisataId}/biaya/destroy{id}', [WisataController::class, 'biayaWisataDestroy'])->name('master.wisata.biaya.destroy');
         });
 
         Route::prefix('hotel')->group(function () {
@@ -162,5 +177,15 @@ Route::prefix('admin')->group(function () {
         });
     });
 
+    Route::prefix('log')->group(function(){
+        Route::get('/', [LogController::class, 'list'])->name('log.list');
+        Route::get('/{id}', [LogController::class, 'show'])->name('log.detail');
+
+    });
+
 });
+
+
+
+
 Route::get('/recommend', [RekomendasiController::class, 'recommendRoute']);

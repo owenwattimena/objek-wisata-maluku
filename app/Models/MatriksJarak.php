@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Rute extends Model
+class MatriksJarak extends Model
 {
     use HasFactory;
 
@@ -18,19 +18,19 @@ class Rute extends Model
         'asal_id',
         'tujuan_id',
         'transportasi_id',
-        'biaya',
+        // 'biaya',
         'waktu',
         'jarak',
     ];
 
     public function asal()
     {
-        return $this->belongsTo(\App\Models\LokasiUmum::class, 'asal_id');
+        return $this->belongsTo(\App\Models\Wisata::class, 'asal_id');
     }
 
     public function tujuan()
     {
-        return $this->belongsTo(\App\Models\LokasiUmum::class, 'tujuan_id');
+        return $this->belongsTo(\App\Models\Wisata::class, 'tujuan_id');
     }
 
 

@@ -15,9 +15,9 @@
                         <th>No</th>
                         <th>Nama</th>
                         <th>Kategori</th>
-                        <th>Biaya</th>
-                        <th>Durasi</th>
+                        {{-- <<th>Durasi</th> --}}
                         <th>Lokasi</th>
+                        <th>Biaya</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -31,14 +31,16 @@
                                     {{ $item->nama }}</td>
                                 </a>
                             <td>{{ $item->kategori->nama ?? '-' }}</td>
-                            <td>Rp {{ number_format($item->biaya, 0, ',', '.') }}</td>
-                            <td>{{ $item->durasi }} jam</td>
+                            {{-- <td>Rp {{ number_format($item->biaya, 0, ',', '.') }}</td>
+                            <td>{{ $item->durasi }} jam</td> --}}
                             <td>{{ $item->lokasi }}</td>
+                            <td>Rp{{ number_format($item->total_biaya ?? 0, 0, ',', '.') }}</td>
                             <td>
-                                <a href="{{ route('master.wisata.edit', $item->id) }}" class="btn btn-sm btn-warning">Edit</a>
+                                <a href="{{ route('master.wisata.biaya', $item->id) }}" class="btn btn-xs btn-dark">Atur Rute & Biaya</a>
+                                <a href="{{ route('master.wisata.edit', $item->id) }}" class="btn btn-xs btn-warning">Edit</a>
                                 <form action="{{ route('master.wisata.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus?')">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus ' + {{ $item->nama }} + '?')">Hapus</button>
+                                    <button class="btn btn-xs btn-danger" onclick="return confirm('Yakin ingin menghapus ' + {{ $item->nama }} + '?')">Hapus</button>
                                 </form>
                             </td>
                         </tr>

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\LokasiUmum;
+use App\Models\RekomendasiLog;
+use App\Models\Wisata;
 use Illuminate\Http\Request;
 use App\Services\AlgoritmaGenetikaService;
 use Illuminate\Http\JsonResponse;
+use App\Helpers\ApiResponse;
 
 class RekomendasiController extends Controller
 {
@@ -15,42 +17,74 @@ class RekomendasiController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+
         $request->validate([
-            'budget' => 'required|numeric|min:1'
+            'budget' => 'required|numeric|min:1',
+            'titik' => 'required|string|in:luar,dalam_kota,passo'
         ]);
 
         $budget = $request->input('budget');
-        $algoritma = new AlgoritmaGenetikaService($budget);
+        $titik = $request->input('titik');
+         // Mulai timer proses
+        $startTime = microtime(true);
+        $algoritma = new AlgoritmaGenetikaService($budget, $titik);
         $hasil = $algoritma->run();
+        // Hitung waktu proses
 
         // Ambil data lokasi dari rute
-        $ruteLengkap = LokasiUmum::whereIn('id', $hasil['rute'])->get()->map(function ($lokasi) {
+        $ruteLengkap = Wisata::whereIn('id', $hasil['rute'])->get()->map(function ($lokasi) use ($titik) {
+            $totalBiaya = 0;
+            // dd($lokasi->biayaWisata);
+
+            foreach ($lokasi->biayaWisata->where('titik', $titik) as $biaya) {
+                if ($biaya->lokasiUmum && $biaya->lokasiUmum->tipe === 'hotel') {
+                    $hotel = \App\Models\Hotel::find($biaya->lokasiUmum->relasi_id);
+                    $totalBiaya += $hotel?->biaya_per_malam ?? 0;
+                } else {
+                    $totalBiaya += $biaya->biaya ?? 0;
+                }
+            }
+            $lokasi->total_biaya = $totalBiaya;
             return [
                 'id' => $lokasi->id,
                 'nama' => $lokasi->nama,
-                'tipe' => $lokasi->tipe,
+                'deskripsi' => $lokasi->deskripsi,
+                'jenis' => $lokasi->kategori->nama,
+                'lokasi' => $lokasi->lokasi,
                 'lat' => $lokasi->lat,
                 'lng' => $lokasi->lng,
-                'relasi_id' => $lokasi->relasi_id,
+                'gambar' => url('storage/' . $lokasi->gambar), // <- ini penting
+                'totalBiaya' => $lokasi->total_biaya
             ];
         });
 
         if (empty($hasil['rute'])) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Tidak ditemukan objek wisata yang sesuai dengan budget Anda.',
-                'data' => null
-            ]);
+            $data = [
+                'rute' => [],
+                'total_biaya' => 0,
+                'total_jarak' => 0,
+                'budget' => 0,
+            ];
+            return ApiResponse::success("Rekomendasi tidak ditemukan, coba naikan budget anda!", $data);
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Rekomendasi objek wisata berdasarkan budget ditemukan.',
-            'data' => [
-                'rute' => $ruteLengkap,
-                'total_biaya' => $hasil['total_biaya'],
-                'total_jarak' => $hasil['total_jarak'],
-            ]
+        $data = [
+            'rute' => $ruteLengkap,
+            'total_biaya' => $hasil['total_biaya'],
+            'total_jarak' => $hasil['total_jarak'],
+            'budget' => $request->budget
+
+        ];
+        $waktuProses = round(microtime(true) - $startTime, 5);
+
+        RekomendasiLog::create([
+            'budget' => $budget,
+            'total_biaya' => $hasil['total_biaya'],
+            'total_jarak' => $hasil['total_jarak'],
+            'hasil_rute' => json_encode($ruteLengkap),
+            'waktu_proses' => $waktuProses,
         ]);
+
+        return ApiResponse::success("Rekomendasi berhasil diambil.", $data);
     }
 }

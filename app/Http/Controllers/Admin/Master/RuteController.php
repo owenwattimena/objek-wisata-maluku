@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Admin\Master;
 
 use App\Helpers\AlertFormatter;
 use App\Http\Controllers\Controller;
-use App\Models\Rute;
+use App\Models\MatriksJarak;
 use App\Models\LokasiUmum;
+use App\Models\Wisata;
 use App\Models\Transportasi;
 use Illuminate\Http\Request;
 
@@ -14,13 +15,13 @@ class RuteController extends Controller
     public function index()
     {
         $ruteKosong = $this->cekRuteKosong();
-        $rute = Rute::with(['asal', 'tujuan', 'transportasi'])->get();
+        $rute = MatriksJarak::with(['asal', 'tujuan', 'transportasi'])->get();
         return view('admin.master.rute.list', compact('rute', 'ruteKosong'));
     }
 
     public function create()
     {
-        $lokasi = LokasiUmum::orderBy('nama')->get();
+        $lokasi = Wisata::all();
         $transportasi = Transportasi::orderBy('nama')->get();
         return view('admin.master.rute.create', compact('lokasi', 'transportasi'));
     }
@@ -29,15 +30,15 @@ class RuteController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'asal_id' => 'required|exists:lokasi_umums,id',
-            'tujuan_id' => 'required|exists:lokasi_umums,id|different:asal_id',
-            'transportasi_id' => 'required|exists:transportasis,id',
-            'biaya' => 'required|numeric',
+            'asal_id' => 'required|exists:wisatas,id',
+            'tujuan_id' => 'required|exists:wisatas,id|different:asal_id',
+            // 'transportasi_id' => 'required|exists:transportasis,id',
+            // 'biaya' => 'required|numeric',
             'waktu' => 'required|numeric',
             'jarak' => 'required|numeric',
         ]);
 
-        $exists = Rute::where(function ($query) use ($request) {
+        $exists = MatriksJarak::where(function ($query) use ($request) {
             $query->where('asal_id', $request->asal_id)
                 ->where('tujuan_id', $request->tujuan_id);
         })->orWhere(function ($query) use ($request) {
@@ -50,15 +51,15 @@ class RuteController extends Controller
         }
         $data = $request->all();
         $data['biaya'] = 0;
-        Rute::create($data);
+        MatriksJarak::create($data);
 
         return redirect()->route('master.rute.index')->with(AlertFormatter::success('Rute berhasil ditambahkan.'));
     }
 
     public function edit($id)
     {
-        $rute = Rute::with(['asal', 'tujuan', 'transportasi'])->findOrFail($id);
-        $lokasi = LokasiUmum::orderBy('nama')->get();
+        $rute = MatriksJarak::with(['asal', 'tujuan', 'transportasi'])->findOrFail($id);
+        $lokasi = Wisata::all();
         $transportasi = Transportasi::orderBy('nama')->get();
         return view('admin.master.rute.edit', compact('rute', 'lokasi', 'transportasi'));
     }
@@ -66,16 +67,16 @@ class RuteController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'asal_id' => 'required|exists:lokasi_umums,id',
-            'tujuan_id' => 'required|exists:lokasi_umums,id|different:asal_id',
-            'transportasi_id' => 'required|exists:transportasis,id',
-            'biaya' => 'required|numeric',
+            'asal_id' => 'required|exists:wisatas,id',
+            'tujuan_id' => 'required|exists:wisatas,id|different:asal_id',
+            // 'transportasi_id' => 'required|exists:transportasis,id',
+            // 'biaya' => 'required|numeric',
             'waktu' => 'required|numeric',
             'jarak' => 'required|numeric',
         ]);
 
         // Cek apakah kombinasi asal-tujuan atau tujuan-asal sudah digunakan oleh rute lain
-        $exists = Rute::where('id', '!=', $id)
+        $exists = MatriksJarak::where('id', '!=', $id)
             ->where(function ($query) use ($request) {
                 $query->where(function ($q) use ($request) {
                     $q->where('asal_id', $request->asal_id)
@@ -91,7 +92,7 @@ class RuteController extends Controller
             return redirect()->back()->withInput()->with(AlertFormatter::danger('Rute tersebut sudah digunakan oleh entri lain.'));
         }
 
-        $rute = Rute::findOrFail($id);
+        $rute = MatriksJarak::findOrFail($id);
         $rute->update($request->all());
 
         return redirect()->route('master.rute.index')->with(AlertFormatter::success('Rute berhasil diperbarui.'));
@@ -99,7 +100,7 @@ class RuteController extends Controller
 
     public function destroy($id)
     {
-        $rute = Rute::findOrFail($id);
+        $rute = MatriksJarak::findOrFail($id);
         $rute->delete();
         return redirect()->route('master.rute.index')->with(AlertFormatter::success('Rute berhasil dihapus.'));
     }
@@ -107,14 +108,14 @@ class RuteController extends Controller
 
     public function cekRuteKosong()
     {
-        $wisata = LokasiUmum::where('tipe', 'wisata')->get();
+        $wisata = Wisata::all();
         $pasanganKosong = [];
 
         foreach ($wisata as $i => $asal) {
             for ($j = $i + 1; $j < count($wisata); $j++) {
                 $tujuan = $wisata[$j];
 
-                $ruteAda = Rute::where(function ($query) use ($asal, $tujuan) {
+                $ruteAda = MatriksJarak::where(function ($query) use ($asal, $tujuan) {
                     $query->where('asal_id', $asal->id)->where('tujuan_id', $tujuan->id);
                 })->orWhere(function ($query) use ($asal, $tujuan) {
                     $query->where('asal_id', $tujuan->id)->where('tujuan_id', $asal->id);

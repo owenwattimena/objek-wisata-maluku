@@ -16,8 +16,8 @@ return new class extends Migration {
             $table->string('nama');
             $table->text('deskripsi');
             $table->string('lokasi');
-            $table->decimal('biaya', 15, 2);
-            $table->float('durasi');
+            // $table->decimal('biaya', 15, 2);
+            // $table->float('durasi');
             $table->decimal('lat', 10, 7);
             $table->decimal('lng', 10, 7);
             $table->string('gambar')->nullable();

@@ -11,7 +11,7 @@
         <div class="card-body">
             <form action="{{ route('master.lokasi.update', $lokasi->id) }}" method="POST">
                 @csrf @method('PUT')
-                @include('admin.master.lokasi._form', ['submit' => 'Update', 'lokasi' => $lokasi])
+                @include('admin.master.lokasi._form', ['submit' => 'Update', 'lokasi' => $lokasi, 'tipe' => $tipe ?? []])
             </form>
         </div>
     </div>

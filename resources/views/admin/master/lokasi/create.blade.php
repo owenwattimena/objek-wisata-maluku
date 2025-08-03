@@ -9,8 +9,9 @@
     <div class="card">
         <div class="card-body">
             <form action="{{ route('master.lokasi.store') }}" method="POST">
+                {{-- {{ dd($tipe) }} --}}
                 @csrf
-                @include('admin.master.lokasi._form', ['submit' => 'Simpan'])
+                @include('admin.master.lokasi._form', ['submit' => 'Simpan', 'tipe' => $tipe ?? []])
             </form>
         </div>
     </div>

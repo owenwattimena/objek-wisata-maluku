@@ -35,4 +35,9 @@ class Wisata extends Model
     {
         return $this->morphOne(LokasiUmum::class, 'relasi');
     }
+
+     public function biayaWisata()
+    {
+        return $this->hasMany(\App\Models\BiayaWisata::class);
+    }
 }

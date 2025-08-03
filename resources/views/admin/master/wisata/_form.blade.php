@@ -29,7 +29,7 @@
     @error('deskripsi') <div class="invalid-feedback">{{ $message }}</div> @enderror
 </div>
 
-<div class="row">
+{{-- <div class="row">
     <div class="col-md-6 mb-3">
         <label for="biaya" class="form-label">Biaya (Rp)</label>
         <input required type="number" name="biaya" value="{{ old('biaya', $wisata->biaya ?? '') }}" class="form-control @error('biaya') is-invalid @enderror">
@@ -40,7 +40,7 @@
         <input required type="number" step="0.1" name="durasi" value="{{ old('durasi', $wisata->durasi ?? '') }}" class="form-control @error('durasi') is-invalid @enderror">
         @error('durasi') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
-</div>
+</div> --}}
 
 <div class="row">
     <div class="col-md-6 mb-3">

@@ -10,12 +10,11 @@
         </div>
         <a href="{{ route('master.rute.create') }}" class="btn btn-primary">+ Tambah Rute</a>
     </div>
-
     {{-- @if(session('success')) --}}
     @if ($ruteKosong)
     <h6 class="text-danger mb-3">Perhatian: Beberapa rute tidak memiliki asal atau tujuan yang valid.</h6>
     @foreach ($ruteKosong as $item)
-    <div class="alert alert-warning">{{ $item['asal'] }} - {{ $item['tujuan'] }}</div>
+    <div class="alert alert-warning">{{ $item['asal'] }} - {{ $item['tujuan'] }} <a href="{{ route('master.rute.create', ['asal' => $item['asal'], 'tujuan' => $item['tujuan']]) }}" class="float-right">Tambah Rute</a> </div>
     @endforeach
     @endif
     {{-- @endif --}}
@@ -29,7 +28,7 @@
                         <th>Asal</th>
                         <th>Tujuan</th>
                         {{-- <th>Transportasi</th> --}}
-                        <th>Estimasi Biaya</th>
+                        {{-- <th>Estimasi Biaya</th> --}}
                         <th>Waktu (mnt)</th>
                         <th>Jarak (km)</th>
                         <th>Aksi</th>
@@ -42,7 +41,7 @@
                         <td>{{ $item->asal->nama }}</td>
                         <td>{{ $item->tujuan->nama }}</td>
                         {{-- <td>{{ $item->transportasi->nama }}</td> --}}
-                        <td>Rp {{ number_format($item->biaya, 0, ',', '.') }}</td>
+                        {{-- <td>Rp {{ number_format($item->biaya, 0, ',', '.') }}</td> --}}
                         <td>{{ $item->waktu }} menit</td>
                         <td>{{ $item->jarak }} km</td>
                         <td>

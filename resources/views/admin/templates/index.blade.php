@@ -37,19 +37,22 @@
                     <h6 class="dropdown-header d-flex align-items-center">
                         <img class="dropdown-user-img" src="{{ asset('admin') }}/assets/img/illustrations/profiles/profile-1.png" />
                         <div class="dropdown-user-details">
-                            <div class="dropdown-user-details-name">Valerie Luna</div>
-                            <div class="dropdown-user-details-email">vluna@aol.com</div>
+                            <div class="dropdown-user-details-name">{{ auth()->user()->name }}</div>
+                            <div class="dropdown-user-details-email">{{auth()->user()->username}}</div>
                         </div>
                     </h6>
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="#!">
+                    {{-- <a class="dropdown-item" href="#!">
                         <div class="dropdown-item-icon"><i data-feather="settings"></i></div>
                         Account
-                    </a>
-                    <a class="dropdown-item" href="#!">
-                        <div class="dropdown-item-icon"><i data-feather="log-out"></i></div>
-                        Logout
-                    </a>
+                    </a> --}}
+                    <form action="{{route('admin.logout')}}" method="post">
+                        @csrf
+                        <button class="dropdown-item" href="#!">
+                            <div class="dropdown-item-icon"><i data-feather="log-out"></i></div>
+                            Logout
+                        </button>
+                    </form>
                 </div>
             </li>
         </ul>
@@ -62,7 +65,7 @@
 
                         <!-- Sidenav Menu Heading (Core)-->
                         <div class="sidenav-menu-heading">Menu</div>
-                        <a class="nav-link" href="charts.html">
+                        <a class="nav-link" href="{{ route('dashboard') }}">
                             <div class="nav-link-icon"><i data-feather="activity"></i></div>
                             Dashboard
                         </a>
@@ -84,7 +87,7 @@
                                     Lokasi Umum
                                 </a>
                                 <a class="nav-link" href="{{ route('master.rute.index') }}">
-                                    Rute
+                                    Matriks Jarak
                                 </a>
                             </nav>
                         </div>
@@ -107,7 +110,7 @@
                                 </a>
                             </nav>
                         </div>
-                        <a class="nav-link" href="charts.html">
+                        <a class="nav-link" href="{{ route('log.list') }}">
                             <div class="nav-link-icon"><i data-feather="activity"></i></div>
                             Logs
                         </a>
@@ -117,7 +120,7 @@
                     <div class="sidenav-footer">
                         <div class="sidenav-footer-content">
                             <div class="sidenav-footer-subtitle">Logged in as:</div>
-                            <div class="sidenav-footer-title">Valerie Luna</div>
+                            <div class="sidenav-footer-title">{{ auth()->user()->name }}</div>
                         </div>
                     </div>
             </nav>
@@ -174,11 +177,12 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     <script src="{{ asset('admin') }}/js/scripts.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js" crossorigin="anonymous"></script>
-    <script src="{{ asset('admin') }}/assets/demo/chart-area-demo.js"></script>
-    <script src="{{ asset('admin') }}/assets/demo/chart-bar-demo.js"></script>
+    {{-- <script src="{{ asset('admin') }}/assets/demo/chart-area-demo.js"></script>
+    <script src="{{ asset('admin') }}/assets/demo/chart-bar-demo.js"></script> --}}
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@latest" crossorigin="anonymous"></script>
     <script src="{{ asset('admin') }}/js/datatables/datatables-simple-demo.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/litepicker/dist/bundle.js" crossorigin="anonymous"></script>
     <script src="{{ asset('admin') }}/js/litepicker.js"></script>
+    @yield('scripts')
 </body>
 </html>
