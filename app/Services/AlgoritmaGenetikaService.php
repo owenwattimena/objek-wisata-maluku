@@ -13,7 +13,7 @@ class AlgoritmaGenetikaService
     protected $titik;
 
     protected $populasiSize = 20;
-    protected $generasiMax = 100;
+    protected $generasiMax = 10;
     protected $mutationRate = 0.1;
 
     public function __construct($budget, $titik)
@@ -235,6 +235,57 @@ class AlgoritmaGenetikaService
     //     return $total;
     // }
 
+    /**
+     * INI REVISI SEPTEMBER 2025
+     */
+    // protected function hitungBiayaWisata($wisata_id, &$ruteTerpakai = [])
+    // {
+    //     $biayas = \App\Models\BiayaWisata::with('lokasiUmum')
+    //         ->where('wisata_id', $wisata_id)
+    //         ->where('titik', $this->titik)
+    //         ->orderBy('urutan')
+    //         ->get();
+
+    //     $total = 0;
+
+    //     foreach ($biayas as $biaya) {
+    //         if (!$biaya->lokasiUmum) {
+    //             continue;
+    //         }
+
+    //         $tipe = strtolower($biaya->lokasiUmum->tipe);
+    //         $lokasi_id = $biaya->lokasi_umum_id;
+
+    //         if (in_array($tipe, ['hotel', 'penginapan'])) {
+    //             $hotel = \App\Models\Hotel::find($biaya->lokasiUmum->relasi_id);
+    //             $biayaHotel = $hotel?->biaya_per_malam ?? 0;
+    //             $pair = [$lokasi_id, (float) $biayaHotel];
+
+    //             if (in_array($pair, $ruteTerpakai)) {
+    //                 continue;
+    //             }
+
+    //             $ruteTerpakai[] = $pair;
+    //             $total += $biayaHotel;
+    //         } else {
+    //             $pair = [$lokasi_id, (float) ($biaya->biaya ?? 0)];
+
+    //             if (in_array($pair, $ruteTerpakai)) {
+    //                 continue;
+    //             }
+
+    //             $ruteTerpakai[] = $pair;
+    //             $total += $biaya->biaya ?? 0;
+    //         }
+    //     }
+
+    //     return $total;
+    // }
+
+    /**
+     * INI REVISI SEPTEMBER 2025
+     */
+    // 
     protected function hitungBiayaWisata($wisata_id, &$ruteTerpakai = [])
     {
         $biayas = \App\Models\BiayaWisata::with('lokasiUmum')
@@ -245,7 +296,12 @@ class AlgoritmaGenetikaService
 
         $total = 0;
 
-        foreach ($biayas as $biaya) {
+        // Group by urutan, lalu pilih random 1 dari tiap group
+        $grouped = $biayas->groupBy('urutan');
+
+        foreach ($grouped as $urutan => $items) {
+            $biaya = $items->random(); // ambil random biaya dari group
+
             if (!$biaya->lokasiUmum) {
                 continue;
             }
@@ -278,6 +334,7 @@ class AlgoritmaGenetikaService
 
         return $total;
     }
+
 
 
     // protected function hitungTotalBiaya($rute)

@@ -25,38 +25,52 @@ class RekomendasiController extends Controller
 
         $budget = $request->input('budget');
         $titik = $request->input('titik');
-         // Mulai timer proses
+        // Mulai timer proses
         $startTime = microtime(true);
         $algoritma = new AlgoritmaGenetikaService($budget, $titik);
         $hasil = $algoritma->run();
         // Hitung waktu proses
 
         // Ambil data lokasi dari rute
-        $ruteLengkap = Wisata::whereIn('id', $hasil['rute'])->get()->map(function ($lokasi) use ($titik) {
-            $totalBiaya = 0;
-            // dd($lokasi->biayaWisata);
+        // Ambil data lokasi dari rute
+        $ruteLengkap = Wisata::with(['biayaWisata.lokasiUmum', 'kategori'])
+            ->whereIn('id', $hasil['rute'])
+            ->get()
+            ->map(function ($lokasi) use ($titik) {
+                $totalBiaya = 0;
 
-            foreach ($lokasi->biayaWisata->where('titik', $titik) as $biaya) {
-                if ($biaya->lokasiUmum && $biaya->lokasiUmum->tipe === 'hotel') {
-                    $hotel = \App\Models\Hotel::find($biaya->lokasiUmum->relasi_id);
-                    $totalBiaya += $hotel?->biaya_per_malam ?? 0;
-                } else {
-                    $totalBiaya += $biaya->biaya ?? 0;
+                // Filter biaya sesuai titik
+                $biayas = $lokasi->biayaWisata->where('titik', $titik);
+
+                // Group by urutan
+                $grouped = $biayas->groupBy('urutan');
+
+                foreach ($grouped as $urutan => $group) {
+                    // Pilih 1 random biaya dari group ini
+                    $biaya = $group->random();
+
+                    if ($biaya->lokasiUmum && strtolower($biaya->lokasiUmum->tipe) === 'hotel') {
+                        $hotel = \App\Models\Hotel::find($biaya->lokasiUmum->relasi_id);
+                        $totalBiaya += $hotel?->biaya_per_malam ?? 0;
+                    } else {
+                        $totalBiaya += $biaya->biaya ?? 0;
+                    }
                 }
-            }
-            $lokasi->total_biaya = $totalBiaya;
-            return [
-                'id' => $lokasi->id,
-                'nama' => $lokasi->nama,
-                'deskripsi' => $lokasi->deskripsi,
-                'jenis' => $lokasi->kategori->nama,
-                'lokasi' => $lokasi->lokasi,
-                'lat' => $lokasi->lat,
-                'lng' => $lokasi->lng,
-                'gambar' => url('storage/' . $lokasi->gambar), // <- ini penting
-                'totalBiaya' => $lokasi->total_biaya
-            ];
-        });
+
+                $lokasi->total_biaya = $totalBiaya;
+
+                return [
+                    'id' => $lokasi->id,
+                    'nama' => $lokasi->nama,
+                    'deskripsi' => $lokasi->deskripsi,
+                    'jenis' => $lokasi->kategori->nama,
+                    'lokasi' => $lokasi->lokasi,
+                    'lat' => $lokasi->lat,
+                    'lng' => $lokasi->lng,
+                    'gambar' => url('storage/' . $lokasi->gambar),
+                    'totalBiaya' => $lokasi->total_biaya
+                ];
+            });
 
         if (empty($hasil['rute'])) {
             $data = [
